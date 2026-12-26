@@ -126,9 +126,16 @@ pub static ALL_LEVELS: LazyLock<Vec<&'static str>> = LazyLock::new(||vec![
 ]);
 
 pub static ALTERNATE_NAMES: LazyLock<Vec<(&'static str, usize)>> = LazyLock::new(||vec![
+	("Fast Track", 8),
+	("Glort", 9),
+	("Smack Down", 15),
+	("Clock Tower", 32),
 	("Fisherman Souplex", 97 + 8 + 8 + 3),
 	("Special Task Force", 97 + 8 + 8 + 4),
-	("Clock Tower", 32),
+	("Canary", 97 + 8 + 8 + 8), // first green level
+	("Baptism", 97 + 8 + 8 + 8 + 1),
+	("Crook", 97 + 8 + 8 + 8 + 2),
+	("Juke", 97 + 8 + 8 + 8 + 3),
 ]);
 
 pub static LEVEL_SETS: LazyLock<HashMap<&'static str, BitSet>> = LazyLock::new(||HashMap::from([
@@ -151,5 +158,6 @@ pub static LEVEL_SETS: LazyLock<HashMap<&'static str, BitSet>> = LazyLock::new(|
 	("Hand of God", BitSet::from_iter(95..97)),
 	("Rainbow", BitSet::from_iter(97..97+8+8+8)),
 	("Boss", BitSet::from_iter([32, 82, 96])),
+	("Green", BitSet::from_iter(97+8+8+8..97+8+8+8+4)),
 ]));
 

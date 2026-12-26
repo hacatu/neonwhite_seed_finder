@@ -86,13 +86,45 @@ pub fn try_setup_gpu() -> AResult<Option<Gpu>> {
 			}
 		}
 	"#;
-	let (p, d) = 'a: {
+	let (p, d) = {
+		let mut max_goodness = ocl::core::DeviceFpConfig::empty();
+		let mut max_res = None;
 		for p in ocl::Platform::list() {
-			for d in ocl::Device::list(p, Some(ocl::DeviceType::GPU))? {
-				break 'a (p, d);
+			match p.name() {
+				Ok(n) => println!("DEBUG: Found OCL Platform {n}", ),
+				Err(e) => println!("WARNING: Couldn't get OCL Platform name: {e}")
+			}
+			match ocl::Device::list(p, Some(ocl::DeviceType::GPU)) {
+				Ok(devices) => for d in devices {
+					
+					let n = match d.name() {
+						Ok(n) => n,
+						Err(e) => {
+							println!("WARINING: Couldn't get GPU name: {e}");
+							continue;
+						}
+					};
+					let my_goodness = match d.info(ocl::core::DeviceInfo::DoubleFpConfig) {
+						Ok(ocl::enums::DeviceInfoResult::DoubleFpConfig(n)) => n,
+						Err(e) => {
+							println!("WARNING: Couldn't get GPU double support for {n}: {e}");
+							ocl::core::DeviceFpConfig::empty()
+						}
+						_ => unreachable!("Device::info should return the requested type of info")
+					};
+					println!("DEBUG: Found GPU: {n}\ndouble support: {my_goodness:?}");
+					if my_goodness > max_goodness || max_res.is_none() {
+						max_goodness = my_goodness;
+						max_res = Some((p, d));
+					}
+				},
+				Err(e) => println!("WARNING: Couldn't get device list for platform: {e}")
 			}
 		}
-		return AOk(None);
+		match max_res {
+			Some((p, d)) => (p, d),
+			None => return AOk(None)
+		}
 	};
 	// println!("DEBUG: starting GPU setup");
 	let mut pro_que = ProQue::builder().platform(p).device(d).src(src).build().context("Compiling GPU code")?;

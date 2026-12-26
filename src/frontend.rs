@@ -40,6 +40,9 @@ pub fn lookup_name(name: &str, level_set: &BitSet) -> AResult<usize> {
 			continue;
 		}
 		if res.is_some() {
+			if res.unwrap() == 97 + 0 && i == 97 + 1 && cleanedname.ends_with("i") {
+				continue; // allow "ambiguity" between et 1 and 2 as long as 1) cleanedname ends with i and 2) there is no other ambiguity
+			}
 			bail!("Level name \"{name}\" is ambigious and could match \"{}\" or \"{fullname}\"", ALL_LEVELS[res.unwrap()]);
 		}
 		res = Some(i);

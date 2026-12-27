@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/hacatu/neonwhite_seed_finder/compare/v0.1.2...v0.1.3) - 2026-12-27
+
+### Other
+
+- Add some optional flags and refactor logging
+- Improve opencl platform selection and level name lookup
+
 ## [0.1.2](https://github.com/hacatu/neonwhite_seed_finder/compare/v0.1.1...v0.1.2) - 2026-03-13
 
 ### Other

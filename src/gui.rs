@@ -9,6 +9,7 @@ use crate::{
 	backend_opencl::{Gpu, find_matching_seeds_gpu, try_setup_gpu},
 	data::{ALL_LEVELS, LEVEL_SETS},
 	frontend::{guess_rush_from_abbr, guess_rule_once, check_rules},
+	log_debug,
 };
 
 #[derive(Default, Copy, Clone, Debug, PartialEq, Eq)]
@@ -263,7 +264,7 @@ impl EguiApp {
 			let want_gpu = estimated_result_count/result_count < 100;
 			if want_gpu && !self.looked_for_gpu {
 				self.looked_for_gpu = true;
-				self.gpu = Arc::new(try_setup_gpu()?); // if it fails, self.gpu stays None
+				self.gpu = Arc::new(try_setup_gpu(String::new(), 0)?); // if it fails, self.gpu stays None
 				// also notice that this REPLACES the Arc, so if the worker thread still had a copy,
 				// it would be the only owner of the PREVIOUS version of the Arc, but obviously (to us)
 				// that cannot happen
@@ -285,7 +286,7 @@ impl EguiApp {
 					AOk(find_matching_seeds_cpu(level_set.len(), result_count as _, &rules)?.join(","))
 				));
 			}
-			println!("DEBUG: Launched worker thread!");
+			log_debug!(0, "Launched worker thread!");
 			AOk(())
 		}
 	}
@@ -299,7 +300,7 @@ impl EguiApp {
 		}
 		let res = self.find_thread.take().unwrap().join();
 		self.status = format!("INFO: Search finished in {:.3} seconds", self.start_time.elapsed().as_secs_f64());
-		println!("DEBUG: Joined worker thread!");
+		log_debug!(0, "Joined worker thread!");
 		self.find_thread = None;
 		match res {
 			Ok(res) => self.find_results = res?,
